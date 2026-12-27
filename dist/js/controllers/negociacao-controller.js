@@ -10,19 +10,25 @@ export class NegociacaoController {
     adiciona() {
         const negociacao = this.crianegociacao();
         this.negociacoes.adiciona(negociacao);
-        this.negociacoes.lista().pop();
-        console.log(this.negociacoes.lista());
+        const moeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+        const linha = document.createElement('li');
+        const data = negociacao.getData().toLocaleDateString('pt-BR');
+        const qtd = negociacao.getQuantidade();
+        linha.textContent = `${data} · ${qtd} × ${moeda.format(negociacao.getValor())} = ${moeda.format(negociacao.getVolume())}`;
+        document.querySelector('#historico').appendChild(linha);
+        const total = this.negociacoes.lista().reduce((soma, item) => soma + item.getVolume(), 0);
+        document.querySelector('#total').textContent = 'Total da sessão · ' + moeda.format(total);
+        document.querySelector('#mensagemView').textContent = 'Lançamento registrado. ' + linha.textContent;
         this.limparFormulario();
     }
     crianegociacao() {
-        const exp = /-/g;
-        const date = new Date(this.inputData.value.replace(exp, ","));
-        return new Negociacao(date, parseInt(this.inputQuantidade.value), parseFloat(this.inputValor.value));
+        const date = new Date(this.inputData.value + 'T00:00:00');
+        return new Negociacao(date, Number(this.inputQuantidade.value), parseFloat(this.inputValor.value));
     }
     limparFormulario() {
         this.inputData.value = '';
-        this.inputQuantidade.value = '';
+        this.inputQuantidade.value = '1';
         this.inputValor.value = '';
-        this.inputData.focus;
+        this.inputData.focus();
     }
 }
